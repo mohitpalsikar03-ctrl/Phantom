@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHANTOM — Strict Secret-Code & 112 Emergency System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0b0f19; color: #e2e8f0; padding: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #131a2a; padding: 12px 20px; border-radius: 10px; border: 1px solid #23304a; margin-bottom: 10px; flex-wrap: wrap; gap: 10px; }
+    header h1 { font-size: 1.16rem; color: #38bdf8; }
+    .badge-aws { background: #ff9900; color: #000; font-weight: bold; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; }
+    .aws-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: #131a2a; border: 1px solid #23304a; border-radius: 10px; padding: 9px 14px; margin-bottom: 14px;
+    }
+    .aws-bar-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 280px; }
+    .aws-bar-left label { margin: 0; white-space: nowrap; color: #38bdf8; font-weight: bold; font-size: 0.76rem; }
+    .aws-bar-left input { margin: 0; font-size: 0.78rem; padding: 6px 9px; }
+    .aws-status-tag { font-size: 0.75rem; font-weight: bold; padding: 5px 10px; border-radius: 6px; background: #0f172a; border: 1px solid #334155; color: #4ade80; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: #131a2a; border: 1px solid #23304a; border-radius: 12px; padding: 15px; display: flex; flex-direction: column; gap: 11px; }
+    .panel h2 { font-size: 1rem; border-bottom: 1px solid #23304a; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: #1b2438; padding: 11px; border-radius: 8px; border: 1px solid #2d3b59; }
+    label { font-size: 0.78rem; color: #94a3b8; display: block; margin-bottom: 4px; }
+    input { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 0.85rem; margin-bottom: 7px; }
+    button { padding: 8px 11px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.82rem; transition: 0.2s; }
+    .btn-primary { background: #0284c7; color: #fff; width: 100%; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-danger { background: #dc2626; color: #fff; width: 100%; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .loc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 6px; }
+    .loc-btn { background: #0f172a; color: #cbd5e1; border: 1px solid #334155; font-size: 0.74rem; padding: 6px 4px; }
+    .loc-btn.active-loc { background: #0369a1; color: #fff; border-color: #38bdf8; }
+    .meter-row { display: flex; justify-content: space-between; font-size: 0.72rem; margin-top: 5px; }
+    .meter-bg { width: 100%; height: 8px; background: #0f172a; border-radius: 5px; overflow: hidden; margin-top: 2px; }
+    .meter-fill { height: 100%; width: 0%; transition: width 0.08s; }
+    .status-pill { padding: 3px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: bold; }
+    .pill-safe { background: #14532d; color: #4ade80; }
+    .pill-alert { background: #7f1d1d; color: #fca5a5; animation: blink 0.8s infinite; }
+    @keyframes blink { 50% { opacity: 0.3; } }
+    .prefire-box { background: #450a0a; border: 2px solid #ef4444; padding: 11px; border-radius: 8px; text-align: center; display: none; }
+    .countdown-num { font-size: 1.8rem; font-weight: bold; color: #f87171; margin: 3px 0; }
+    .calc-screen { display: none; background: #050811; border-radius: 10px; padding: 11px; border: 1px solid #334155; }
+    .calc-display { background: #111; color: #fff; font-size: 1.3rem; text-align: right; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-family: monospace; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .calc-grid button { background: #1e293b; color: #fff; padding: 8px; font-size: 0.88rem; }
+    .calc-grid button.op { background: #ea580c; }
+    .call-box { background: #172554; border: 2px solid #38bdf8; border-radius: 8px; padding: 10px; margin-top: 8px; display: none; }
+    .live-call-active { background: #064e3b; border: 2px solid #34d399; border-radius: 8px; padding: 10px; margin-top: 8px; display: none; }
+    .face-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 6px; }
+    .face-card { background: #0f172a; border: 1px solid #38bdf8; border-radius: 7px; padding: 7px; display: flex; align-items: center; gap: 7px; }
+    .avatar-box { width: 38px; height: 38px; border-radius: 50%; background: #1e3a8a; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; border: 2px solid #4ade80; flex-shrink: 0; }
+    .face-meta { font-size: 0.72rem; line-height: 1.25; }
+    .verified-tag { color: #4ade80; font-weight: bold; font-size: 0.66rem; }
+    .emergency-banner { background: #7f1d1d; border: 2px solid #ef4444; padding: 11px; border-radius: 8px; display: none; }
+    .flashing { animation: flashBg 0.7s infinite; }
+    @keyframes flashBg { 0%, 100% { background: #7f1d1d; } 50% { background: #dc2626; } }
+    .squad-item { padding: 8px; background: #0f172a; border-radius: 6px; margin-bottom: 6px; border: 1px solid #2d3b59; font-size: 0.78rem; }
+    .victim-loc-locked { background: #0f172a; border: 1px dashed #64748b; padding: 9px; border-radius: 8px; }
+    .victim-loc-unlocked { background: #2a0a0a; border: 2px solid #ef4444; padding: 9px; border-radius: 8px; }
+    .log-box { background: #090d16; padding: 8px; border-radius: 6px; font-size: 0.72rem; color: #94a3b8; max-height: 110px; overflow-y: auto; font-family: monospace; }
+    .tag-chip { display: inline-block; background: #0f172a; border: 1px solid #334155; color: #7dd3fc; padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; margin: 2px 2px 0 0; }
+    .aws-receipt { background: #090d16; border: 1px solid #38bdf8; border-radius: 6px; padding: 7px; font-size: 0.73rem; color: #bae6fd; margin-top: 6px; display: none; }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PHANTOM — Strict Secret-Code & 112 Women Safety System</h1>
+    <span style="font-size: 0.76rem; color: #94a3b8;">Ignores Laughter & Casual Talk • Triggers ONLY on Secret Code or Distress Phrases • 112 Return-Call Dispatch</span>
+  </div>
+  <span class="badge-aws">AWS Hackathon Live Prototype</span>
+</header>
+<div class="aws-bar">
+  <div class="aws-bar-left">
+    <label for="awsLambdaUrl">AWS Lambda URL:</label>
+    <input type="text" id="awsLambdaUrl" value="https://rxvtsu73rrzvqzjbelezevl64q0evfms.lambda-url.ap-southeast-2.on.aws/" />
+    <button style="background:#334155; color:#fff; white-space:nowrap; font-size:0.74rem;" onclick="testAwsConnection()">Test AWS Ping</button>
+  </div>
+  <div id="awsCloudStatus" class="aws-status-tag">AWS Cloud Ready (Bedrock + DynamoDB + SNS)</div>
+</div>
+<div class="grid">
+  <div class="panel">
+    <h2><span>1. User Device (Ananya)</span><span id="userStatusPill" class="status-pill pill-safe">PROTECTED</span></h2>
+    <div class="card">
+      <label>Auto Indoor/Outdoor Geofence (Pre-Saved Safe Places):</label>
+      <div class="loc-grid">
+        <button id="locHomeBtn" class="loc-btn active-loc" onclick="moveUserTo('HOME')">At Home (Saved)</button>
+        <button id="locOfficeBtn" class="loc-btn" onclick="moveUserTo('OFFICE')">At Office (Saved)</button>
+        <button id="locRoadBtn" class="loc-btn" onclick="moveUserTo('ROAD')">Outside Road</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+        <span id="autoModeBadge" style="font-size:0.75rem; font-weight:bold; color:#4ade80;">AUTO-MODE: INDOOR (Relaxed)</span>
+        <button style="background:#334155; color:#fff; font-size:0.7rem; padding:4px 8px;" onclick="useRealGPS()">Use Real GPS</button>
+      </div>
+      <p id="modeDesc" style="font-size: 0.72rem; color: #94a3b8; margin-top: 4px;">Indoor Mode: Ghar ki baatein aur shor ignored. Sirf Secret Code-Phrase ya Manual 112 SOS chalega.</p>
+    </div>
+    <div id="normalUserView" style="display: flex; flex-direction: column; gap: 9px;">
+      <div class="card">
+        <label>1. Your Secret Code-Phrase (Always Active):</label>
+        <input type="text" id="secretPhrase" value="aapki belt red kyu hai" />
+        <label>2. Outdoor Distress Phrases (Active ONLY on Outside Road):</label>
+        <div style="margin-bottom: 8px;">
+          <span class="tag-chip">"bachao"</span><span class="tag-chip">"help me"</span><span class="tag-chip">"save me"</span><span class="tag-chip">"chhod do"</span><span class="tag-chip">"mat maro"</span><span class="tag-chip">"police bulao"</span>
+        </div>
+        <button id="micBtn" class="btn-primary" onclick="toggleMic()">Start Smart Code-Only Voice Listener</button>
+        <div class="meter-row">
+          <span style="color:#94a3b8;">Ambient Sound / Laughter / Talking (Ignored)</span>
+          <span id="volVal" style="color:#4ade80;">Safe (0%)</span>
+        </div>
+        <div class="meter-bg"><div id="volMeter" class="meter-fill" style="background:#22c55e;"></div></div>
+        <p id="speechLive" style="font-size: 0.74rem; color: #38bdf8; margin-top: 6px;">Mic off. Start dabakar bolein — normal baat ya hasi par SOS nahi jayega.</p>
+      </div>
+      <div id="prefireBox" class="prefire-box">
+        <div style="font-weight: bold; color: #fca5a5;">SECRET CODE / THREAT DETECTED! Kya aap safe hain?</div>
+        <div id="countdownText" class="countdown-num">10</div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-success" style="flex:1;" onclick="cancelPreFire()">Haan, Main Safe Hoon</button>
+          <button class="btn-danger" style="flex:1;" onclick="fireRealSOS()">Nahi, 112 SOS Bhejo!</button>
+        </div>
+      </div>
+      <div class="card">
+        <label>Stage Demo Helpers (Test Normal Speech vs Secret Code):</label>
+        <div style="display: flex; gap: 5px; margin-bottom: 6px;">
+          <button style="background:#334155; color:#fff; flex:1; font-size:0.71rem;" onclick="testCasualLaughter()">Test Hasi / Normal Talk</button>
+          <button class="btn-warning" style="flex:1; font-size:0.71rem;" onclick="testThreatPhrase()">Test "Bachao / Help!"</button>
+          <button class="btn-danger" style="flex:1; font-size:0.71rem;" onclick="startPreFire('Manual 112 SOS Button')">Manual 112 SOS</button>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <input type="text" id="simSpeechInput" placeholder="Type any sentence or secret code..." style="margin:0; font-size:0.78rem;" />
+          <button class="btn-primary" style="width: auto; font-size: 0.76rem;" onclick="simulatePhrase()">Say</button>
+        </div>
+      </div>
+    </div>
+    <div id="stealthCalcView" class="calc-screen">
+      <div style="font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; display:flex; justify-content:space-between;">
+        <span>Calculator (112 Stealth Mode)</span><span style="color:#ef4444;">GPS & Audio Streaming</span>
+      </div>
+      <div id="calcDisplay" class="calc-display">0</div>
+      <div class="calc-grid">
+        <button onclick="calcPress('7')">7</button><button onclick="calcPress('8')">8</button><button onclick="calcPress('9')">9</button><button class="op" onclick="calcPress('/')">÷</button>
+        <button onclick="calcPress('4')">4</button><button onclick="calcPress('5')">5</button><button onclick="calcPress('6')">6</button><button class="op" onclick="calcPress('*')">×</button>
+        <button onclick="calcPress('1')">1</button><button onclick="calcPress('2')">2</button><button onclick="calcPress('3')">3</button><button class="op" onclick="calcPress('-')">-</button>
+        <button onclick="calcClear()">C</button><button onclick="calcPress('0')">0</button><button onclick="calcEqual()">=</button><button class="op" onclick="calcPress('+')">+</button>
+      </div>
+      <div id="policeIncomingCallBox" class="call-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; font-weight:bold; color:#7dd3fc;">Incoming Call: 112 Police Control Room</span>
+          <span id="ringTimerBadge" style="background:#dc2626; color:#fff; padding:2px 7px; border-radius:10px; font-size:0.74rem; font-weight:bold;">10s</span>
+        </div>
+        <p style="font-size:0.72rem; color:#bae6fd; margin:5px 0;">112 Protocol: Agar 10s mein call nahi uthaya toh Police van aur 108 Ambulance turant dispatch ho jayegi!</p>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-success" style="flex:1;" onclick="answerPoliceCall()">Pick Up 112 Call</button>
+          <button class="btn-danger" style="flex:1;" onclick="dispatchUnits('112 Protocol: Return call left unanswered')">Don't Answer (Dispatch)</button>
+        </div>
+      </div>
+      <div id="activeCallBox" class="live-call-active">
+        <div style="font-size:0.82rem; font-weight:bold; color:#6ee7b7; margin-bottom:3px;">LIVE 112 CALL — SI Vikram Rathore (AI Duress Listener ON)</div>
+        <p style="font-size:0.71rem; color:#d1fae5; margin-bottom:6px;">Agar criminals ne gher rakha hai toh call par bas coded baat bolein (jaise <b>"Mujhe paani chahiye"</b> ya <b>"Khana bhej do"</b>):</p>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <button class="btn-danger" style="font-size:0.75rem;" onclick="speakCovertDuress('Mujhe abhi paani chahiye, please paani bhej do')">Speak Covert Code: "Mujhe paani chahiye" (Duress!)</button>
+          <button class="btn-danger" style="font-size:0.75rem;" onclick="speakCovertDuress('Ghar par khana order karna hai, jaldi bhej do')">Speak Covert Code: "Khana order karna hai" (Duress!)</button>
+          <button class="btn-success" style="font-size:0.75rem;" onclick="speakGenuineSafe()">Speak Normal: "Sorry sir, phone galti se dab gaya tha, main safe hoon"</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 8px;">
+        <label style="color:#38bdf8; font-weight:bold;">Verified Responders Face ID:</label>
+        <div class="face-grid">
+          <div class="face-card"><div class="avatar-box">112</div><div class="face-meta"><b>SI Vikram Rathore</b><br>112 PCR #MP-4092<br><span class="verified-tag">Rekognition Face ID</span></div></div>
+          <div class="face-card"><div class="avatar-box">108</div><div class="face-meta"><b>Dr. Meera Nair</b><br>108 Ambulance #AMB-07<br><span class="verified-tag">Rekognition Face ID</span></div></div>
+        </div>
+      </div>
+      <div id="finalRescueBox" class="card" style="margin-top: 8px; border-color: #38bdf8; display:none;">
+        <div style="font-size: 0.78rem; font-weight: bold; color: #38bdf8; margin-bottom: 4px;">Rescue Complete Check: Kya aap safe ghar/police ke paas pahunch gayi hain?</div>
+        <p style="font-size:0.7rem; color:#94a3b8; margin-bottom:5px;">Safe PIN (<b>1234</b>) daalte hi 112 SOS, GPS tracking aur alerts poori tarah band ho jayenge.</p>
+        <div style="display: flex; gap: 6px;">
+          <input type="password" id="safePinInput" placeholder="Safe PIN (1234)" style="margin:0;" />
+          <button class="btn-success" onclick="confirmUserSafe()">Haan, Safe Hoon (Stop SOS)</button>
+        </div>
+        <button class="btn-danger" style="margin-top: 5px; font-size: 0.72rem;" onclick="reBroadcastLocation()">Nahi! Fir Se Exact Location Bhejo</button>
+      </div>
+    </div>
+    <div class="log-box" id="systemLogs">[SYSTEM] Strict Code-Only Mode active. Laughter & casual speech will not trigger SOS.</div>
+  </div>
+  <div class="panel">
+    <h2><span>2. 112 Police & 108 Ambulance</span><span id="policeStatusPill" class="status-pill pill-safe">STANDBY</span></h2>
+    <div class="card">
+      <label>Nearest Units & Continuous Victim Location:</label>
+      <div style="font-size: 0.8rem; margin-bottom: 3px;"><b>Nearest 112 Police:</b> MG Road Police Station (1.1 km)</div>
+      <div style="font-size: 0.8rem; margin-bottom: 5px;"><b>Nearest 108 Ambulance:</b> City Care Trauma Unit (1.6 km)</div>
+      <div id="policeVictimLoc" style="font-size: 0.76rem; color: #38bdf8; background:#0f172a; padding:6px; border-radius:6px;">Victim Pin: 22.5512° N, 75.7565° E (Offline SMS + 5G Sync)</div>
+      <div id="awsDispatchReceipt" class="aws-receipt"></div>
+    </div>
+    <div class="card">
+      <label>Mutual Face-ID Verification:</label>
+      <div class="face-grid">
+        <div class="face-card"><div class="avatar-box" style="border-color:#f87171;">ID</div><div class="face-meta"><b>Victim: Ananya S.</b><br>Blood: O+ | Age: 22<br><span class="verified-tag">Govt ID Face Match</span></div></div>
+        <div class="face-card"><div class="avatar-box">112</div><div class="face-meta"><b>Officer: SI Vikram</b><br>112 PCR Van #14<br><span class="verified-tag">Live Selfie Verified</span></div></div>
+      </div>
+    </div>
+    <div id="policeAlertBox" class="emergency-banner flashing">
+      <div style="font-weight: bold; font-size: 0.88rem;">INCOMING 112 SOS — RETURN CALL REQUIRED!</div>
+      <p id="alertLoopCounter" style="font-size: 0.76rem; margin: 4px 0;">Alarm ringing every 6s until 112 calls victim... (Attempt #1)</p>
+      <p id="threatReasonText" style="font-size: 0.76rem; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 4px; margin-bottom: 7px;"></p>
+      <button class="btn-warning" style="width:100%; color:#000; font-weight:bold;" onclick="initiatePoliceCallback()">Call Back User from 112 Now (Voice Verification)</button>
+    </div>
+    <div id="policeVerifyingBox" class="card" style="display:none; border-color:#38bdf8; background:#0f172a;">
+      <div id="policeCallHeader" style="font-size:0.84rem; font-weight:bold; color:#38bdf8;">112 Ringing Ananya's Phone... (Units & Volunteers on Hold)</div>
+      <p id="policeVerifyStatusText" style="font-size:0.76rem; color:#cbd5e1; margin:5px 0;">Waiting 10s for user to answer. If unanswered, 112 units auto-dispatch & unlock volunteer GPS!</p>
+      <div id="liveCallTranscriptBox" style="display:none; background:#1e293b; padding:7px; border-radius:6px; font-size:0.76rem; color:#fca5a5; margin-bottom:7px;">
+        <b>Amazon Bedrock Live 112 Call Monitor:</b> <span id="victimSpokenProblem">Listening for distress or covert duress phrases...</span>
+      </div>
+    </div>
+    <div id="policeDispatchedBox" class="card" style="display:none; border-color:#ef4444; background:#3b0a0a;">
+      <div style="font-size: 0.85rem; color: #fca5a5; font-weight: bold; margin-bottom: 4px;">THREAT CONFIRMED — 112 UNITS DISPATCHED & VOLUNTEERS UNLOCKED!</div>
+      <div id="dispatchReasonTag" style="font-size:0.75rem; color:#fde68a; margin-bottom:4px;"></div>
+      <div id="policeEtaText" style="font-size: 0.82rem; color:#fff;">112 Police Van ETA: 3 mins | 108 Ambulance ETA: 5 mins</div>
+    </div>
+    <div class="card">
+      <label>Covert Audio Stream (Amazon S3):</label>
+      <p id="audioStatusText" style="font-size: 0.75rem; color: #94a3b8;">Waiting for 112 SOS trigger...</p>
+      <audio id="evidencePlayer" controls style="width: 100%; height: 28px; display:none; margin-top:5px;"></audio>
+    </div>
+  </div>
+  <div class="panel">
+    <h2><span>3. Family & Verified Volunteers</span><span id="squadStatusPill" class="status-pill pill-safe">STANDBY</span></h2>
+    <div id="volunteerLocationCard" class="victim-loc-locked">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span id="volLocTitle" style="font-size:0.76rem; font-weight:bold; color:#94a3b8;">VICTIM LOCATION (Privacy Locked)</span>
+        <span id="volLocBadge" style="font-size:0.66rem; background:#334155; padding:2px 6px; border-radius:4px;">Awaiting 112 Dispatch</span>
+      </div>
+      <div id="squadVictimCoords" style="font-size:0.8rem; color:#cbd5e1; font-weight:bold;">Hidden — Unlocks ONLY after 112 confirms threat & dispatches units</div>
+      <div id="squadLocationPulse" style="font-size:0.71rem; color:#94a3b8; margin-top:3px;">Protects victim privacy during false alarms.</div>
+    </div>
+    <div class="card">
+      <label>Family Emergency Notification:</label>
+      <div id="familyAlertText" style="font-size: 0.78rem; color: #94a3b8;">No active emergency. Family on standby.</div>
+    </div>
+    <div class="card">
+      <label>Nearby Verified Volunteers (Govt ID + Police PCC + Psychometric):</label>
+      <div class="squad-item">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span><b>Priya Verma</b> <span class="verified-tag">[FaceID + PCC]</span></span><span id="v1Eta" style="font-size:0.74rem; color:#64748b; font-weight:bold;">350m away (Standby)</span></div>
+        <div id="v1PinShare" style="font-size:0.7rem; color:#94a3b8; margin-top:3px;">Victim GPS: Locked until 112 dispatch</div>
+      </div>
+      <div class="squad-item">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span><b>Rohan Joshi</b> <span class="verified-tag">[FaceID + PCC]</span></span><span id="v2Eta" style="font-size:0.74rem; color:#64748b; font-weight:bold;">480m away (Standby)</span></div>
+        <div id="v2PinShare" style="font-size:0.7rem; color:#94a3b8; margin-top:3px;">Victim GPS: Locked until 112 dispatch</div>
+      </div>
+      <div class="squad-item">
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span><b>Neha Kulkarni</b> <span class="verified-tag">[FaceID + PCC]</span></span><span id="v3Eta" style="font-size:0.74rem; color:#64748b; font-weight:bold;">750m away (Standby)</span></div>
+        <div id="v3PinShare" style="font-size:0.7rem; color:#94a3b8; margin-top:3px;">Victim GPS: Locked until 112 dispatch</div>
+      </div>
+    </div>
+    <div class="card">
+      <label>Rescue Coverage Rule:</label>
+      <div id="rescueCoverageText" style="font-size: 0.76rem; color: #94a3b8;">Once unlocked, location stays active until Ananya enters Safe PIN to close 112 SOS.</div>
+    </div>
+  </div>
+</div>
+<script>
+  const SAFE_ZONES = [{ name: 'Home', lat: 22.5512, lon: 75.7565, radiusMeters: 120 }, { name: 'Office', lat: 22.5620, lon: 75.7680, radiusMeters: 120 }];
+  const THREAT_VOICE_PHRASES = ['bachao', 'help me', 'save me', 'chhod do', 'chhodo', 'mat maro', 'door hato', 'police bulao', 'please help'];
+  const COVERT_DURESS_WORDS = ['paani', 'pani', 'khana', 'pizza', 'order', 'bhookh', 'dawai', 'medicine'];
+  let userLat = 22.5512, userLon = 75.7565, currentMode = 'INDOOR', micActive = false;
+  let audioCtx, analyser, micStream, mediaRecorder, audioChunks = [], recognition = null;
+  let preFireTimer = null, preFireSeconds = 10, sosActive = false, onPoliceCall = false, unitsDispatched = false;
+  let alertLoopTimer = null, alertAttempts = 0, ringTimer = null, ringSec = 10, trackingTimer = null, gpsTick = 0;
+  let v1Sec = 90, v2Sec = 130, v3Sec = 200, lastTranscriptSent = '';
+
+  function log(msg) { const box = document.getElementById('systemLogs'); box.innerHTML = `[${new Date().toLocaleTimeString()}] ${msg}<br>` + box.innerHTML; }
+
+  async function sendToAwsBackend(transcriptText) {
+    const url = document.getElementById('awsLambdaUrl').value.trim();
+    const secretPhrase = document.getElementById('secretPhrase').value.trim();
+    const statusBadge = document.getElementById('awsCloudStatus');
+    const receiptBox = document.getElementById('awsDispatchReceipt');
+    if (!url) return null;
+    statusBadge.style.color = '#fbbf24'; statusBadge.innerText = 'AWS Bedrock AI Analyzing...';
+    try {
+      const res = await fetch(url, { method: 'POST', body: JSON.stringify({ user_id: 'user_101', latitude: userLat, longitude: userLon, secret_phrase: secretPhrase, transcript: transcriptText }) });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      if (data.status === 'ALERT_TRIGGERED') {
+        statusBadge.style.color = '#4ade80'; statusBadge.innerText = `AWS Dispatched! ID: ${data.incident_id} (SNS Email Sent)`;
+        receiptBox.style.display = 'block';
+        receiptBox.innerHTML = `<b>Live AWS Cloud Dispatch Confirmed:</b><br>• <b>DynamoDB ID:</b> ${data.incident_id} (${data.severity})<br>• <b>Bedrock AI:</b> ${data.assessment ? data.assessment.summary : 'Threat confirmed'}<br>• <b>Amazon SNS:</b> Emergency email sent with <a href="${data.location?.maps_link || '#'}" target="_blank" style="color:#38bdf8;">Live Google Maps Pin</a>`;
+        log(`[AWS CLOUD] Saved to DynamoDB (${data.incident_id}) & sent SNS Email Alert!`);
+      } else {
+        statusBadge.style.color = '#38bdf8'; statusBadge.innerText = 'AWS Bedrock: SAFE (No Alert Sent)';
+        log(`[AWS BEDROCK] Analyzed "${transcriptText}" -> Status: SAFE.`);
+      }
+      return data;
+    } catch (err) {
+      statusBadge.style.color = '#f87171'; statusBadge.innerText = `AWS Error: ${err.message}`;
+      log(`[AWS ERROR] ${err.message}`); return null;
+    }
+  }
+  async function testAwsConnection() { await sendToAwsBackend('Haan bhai sab theek hai, main ghar par hoon.'); }
+  function playBeep(freq = 880, duration = 0.25) {
+    try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = 'sawtooth'; osc.frequency.value = freq; osc.connect(gain); gain.connect(ctx.destination); osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration); osc.stop(ctx.currentTime + duration); } catch (e) {}
+  }
+  function getDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function evaluateGeofence(lat, lon, labelOverride = null) {
+    userLat = lat; userLon = lon; let matchedZone = null;
+    for (const zone of SAFE_ZONES) { if (getDistanceMeters(lat, lon, zone.lat, zone.lon) <= zone.radiusMeters) { matchedZone = zone.name; break; } }
+    const badge = document.getElementById('autoModeBadge'), desc = document.getElementById('modeDesc');
+    if (matchedZone) { currentMode = 'INDOOR'; badge.style.color = '#4ade80'; badge.innerText = `AUTO-MODE: INDOOR (${matchedZone} Safe-Zone)`; desc.innerText = `Indoor Mode (${matchedZone}): Normal baatein, hasi aur shor ignored.`; }
+    else { currentMode = 'OUTDOOR'; badge.style.color = '#f87171'; badge.innerText = `AUTO-MODE: OUTDOOR (Code + Threat Phrases Active)`; desc.innerText = `Outdoor Mode (${labelOverride || 'Outside Road'}): Secret Code & Threat Phrases active.`; }
+    document.getElementById('policeVictimLoc').innerText = `Victim Pin: ${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E (Offline SMS + 5G Sync)`;
+  }
+  function moveUserTo(place) {
+    document.getElementById('locHomeBtn').className = 'loc-btn ' + (place === 'HOME' ? 'active-loc' : '');
+    document.getElementById('locOfficeBtn').className = 'loc-btn ' + (place === 'OFFICE' ? 'active-loc' : '');
+    document.getElementById('locRoadBtn').className = 'loc-btn ' + (place === 'ROAD' ? 'active-loc' : '');
+    if (place === 'HOME') evaluateGeofence(22.5512, 75.7565); else if (place === 'OFFICE') evaluateGeofence(22.5620, 75.7680); else evaluateGeofence(22.5585, 75.7625, 'MG Road Crossing');
+  }
+  function useRealGPS() { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(pos => evaluateGeofence(pos.coords.latitude, pos.coords.longitude, 'Live Device GPS')); }
+  async function evaluateSpokenText(rawText, fromCustomBox = false) {
+    const cleanHeard = rawText.toLowerCase().replace(/[.,!?]/g, '').trim(); if (!cleanHeard) return; lastTranscriptSent = rawText.trim();
+    if (onPoliceCall) { document.getElementById('victimSpokenProblem').innerText = `"${rawText.trim()}"`; if (COVERT_DURESS_WORDS.find(w => cleanHeard.includes(w))) speakCovertDuress(rawText.trim()); return; }
+    if (preFireTimer || sosActive) return;
+    const secret = document.getElementById('secretPhrase').value.toLowerCase().replace(/[.,!?]/g, '').trim();
+    if (secret && cleanHeard.includes(secret)) { document.getElementById('speechLive').innerHTML = `<span style="color:#f87171;">Secret Code Matched: "${rawText.trim()}"</span>`; startPreFire(`Secret Code-Phrase: "${rawText.trim()}"`); return; }
+    if (currentMode === 'OUTDOOR') { const mt = THREAT_VOICE_PHRASES.find(p => cleanHeard.includes(p)); if (mt) { document.getElementById('speechLive').innerHTML = `<span style="color:#f87171;">Threat Phrase Matched: "${rawText.trim()}"</span>`; startPreFire(`Threat Voice Detected: "${rawText.trim()}"`); return; } }
+    if (fromCustomBox) { const aiRes = await sendToAwsBackend(rawText.trim()); if (aiRes && aiRes.status === 'ALERT_TRIGGERED') { startPreFire(`Bedrock AI Threat: "${rawText.trim()}"`); return; } }
+    document.getElementById('speechLive').innerHTML = `<span style="color:#4ade80;">Ignored (Normal Speech/Laughter): "${rawText.trim()}"</span>`;
+  }
+  async function toggleMic() {
+    if (micActive) { micActive = false; document.getElementById('micBtn').innerText = 'Start Smart Code-Only Voice Listener'; if (recognition) try { recognition.stop(); } catch(e){} if (micStream) micStream.getTracks().forEach(t => t.stop()); return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true }); micActive = true; document.getElementById('micBtn').innerText = 'Listening for Secret Codes (Click to Stop)';
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) { recognition = new SpeechRec(); recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-IN'; recognition.onresult = (e) => { let t = ''; for (let i = e.resultIndex; i < e.results.length; i++) t += e.results[i][0].transcript; evaluateSpokenText(t); }; recognition.start(); }
+    } catch (err) { alert('Allow microphone access or use Say box below.'); }
+  }
+  function testCasualLaughter() { evaluateSpokenText('Hahaha yaar aaj bahut maza aaya, kal milte hain!'); }
+  function testThreatPhrase() { if (currentMode === 'INDOOR') { alert('Switch to Outside Road mode first to test outdoor threat phrases.'); return; } evaluateSpokenText('Bachao! Please help me!'); }
+  function simulatePhrase() { const val = document.getElementById('simSpeechInput').value.trim(); if (val) { evaluateSpokenText(val, true); document.getElementById('simSpeechInput').value = ''; } }
+  function startPreFire(reason) {
+    if (preFireTimer || sosActive) return; preFireSeconds = 10; document.getElementById('prefireBox').style.display = 'block'; document.getElementById('countdownText').innerText = preFireSeconds; window.currentTriggerReason = reason; playBeep(950, 0.3);
+    preFireTimer = setInterval(() => { preFireSeconds--; document.getElementById('countdownText').innerText = preFireSeconds; if (preFireSeconds <= 0) { clearInterval(preFireTimer); preFireTimer = null; fireRealSOS(); } }, 1000);
+  }
+  function cancelPreFire() { clearInterval(preFireTimer); preFireTimer = null; document.getElementById('prefireBox').style.display = 'none'; }
+  function formatEta(sec) { if (sec <= 0) return 'At Victim Pin!'; return `ETA ${Math.floor(sec/60)}m ${sec%60 < 10 ? '0' : ''}${sec%60}s`; }
+  function fireRealSOS() {
+    if (preFireTimer) { clearInterval(preFireTimer); preFireTimer = null; }
+    sosActive = true; onPoliceCall = false; unitsDispatched = false; alertAttempts = 1; gpsTick = 0; v1Sec = 90; v2Sec = 130; v3Sec = 200;
+    sendToAwsBackend(lastTranscriptSent || document.getElementById('secretPhrase').value.trim());
+    document.getElementById('normalUserView').style.display = 'none'; document.getElementById('prefireBox').style.display = 'none'; document.getElementById('stealthCalcView').style.display = 'block';
+    document.getElementById('userStatusPill').className = 'status-pill pill-alert'; document.getElementById('userStatusPill').innerText = '112 STEALTH SOS';
+    document.getElementById('policeStatusPill').className = 'status-pill pill-alert'; document.getElementById('policeStatusPill').innerText = '112 CALL NEEDED';
+    document.getElementById('policeAlertBox').style.display = 'block'; document.getElementById('threatReasonText').innerText = 'Trigger: ' + (window.currentTriggerReason || '112 SOS');
+    document.getElementById('familyAlertText').innerHTML = '<b style="color:#fbbf24;">112 SOS Received:</b> AWS SNS Alert dispatched; Police conducting return call.';
+  }
+  function initiatePoliceCallback() {
+    document.getElementById('policeAlertBox').style.display = 'none'; document.getElementById('policeVerifyingBox').style.display = 'block'; document.getElementById('policeStatusPill').innerText = '112 RINGING USER';
+    ringSec = 10; document.getElementById('policeIncomingCallBox').style.display = 'block'; document.getElementById('ringTimerBadge').innerText = ringSec + 's';
+    if (ringTimer) clearInterval(ringTimer);
+    ringTimer = setInterval(() => { ringSec--; document.getElementById('ringTimerBadge').innerText = ringSec + 's'; if (ringSec <= 0) { clearInterval(ringTimer); ringTimer = null; dispatchUnits('112 Protocol: Return call unanswered in 10s'); } }, 1000);
+  }
+  function answerPoliceCall() {
+    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } onPoliceCall = true;
+    document.getElementById('policeIncomingCallBox').style.display = 'none'; document.getElementById('activeCallBox').style.display = 'block';
+    document.getElementById('policeStatusPill').innerText = '112 CALL (AI SCAN)'; document.getElementById('liveCallTranscriptBox').style.display = 'block';
+  }
+  function speakCovertDuress(spokenLine) { document.getElementById('victimSpokenProblem').innerHTML = `"${spokenLine}" <br><b style="color:#f87171;">BEDROCK AI FLAG: COVERT DURESS PHRASE DETECTED!</b>`; sendToAwsBackend(spokenLine); dispatchUnits(`Covert Duress Phrase: "${spokenLine}"`); }
+  function speakGenuineSafe() { resetAllToSafe('112 Police verified false alarm — SOS Closed.'); }
+  function dispatchUnits(reason) {
+    if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } onPoliceCall = false; unitsDispatched = true;
+    document.getElementById('policeIncomingCallBox').style.display = 'none'; document.getElementById('activeCallBox').style.display = 'none'; document.getElementById('policeVerifyingBox').style.display = 'none';
+    document.getElementById('policeDispatchedBox').style.display = 'block'; document.getElementById('dispatchReasonTag').innerText = 'Dispatch Trigger: ' + reason; document.getElementById('policeStatusPill').innerText = '112 DISPATCHED';
+    const volCard = document.getElementById('volunteerLocationCard'); volCard.className = 'victim-loc-unlocked';
+    document.getElementById('volLocTitle').style.color = '#f87171'; document.getElementById('volLocTitle').innerText = 'VICTIM LIVE LOCATION UNLOCKED (All Squad)';
+    document.getElementById('volLocBadge').style.background = '#dc2626'; document.getElementById('volLocBadge').innerText = '112 DISPATCH ACTIVE';
+    document.getElementById('squadStatusPill').className = 'status-pill pill-alert'; document.getElementById('squadStatusPill').innerText = 'RESCUE ACTIVE';
+    document.getElementById('finalRescueBox').style.display = 'block';
+    if (trackingTimer) clearInterval(trackingTimer);
+    trackingTimer = setInterval(() => {
+      gpsTick++; const pinText = `${(userLat + gpsTick*0.0001).toFixed(4)}° N, ${(userLon + gpsTick*0.0001).toFixed(4)}° E`;
+      document.getElementById('squadVictimCoords').innerText = `${pinText} — Live Pin Broadcasted to All Volunteers`;
+      document.getElementById('v1PinShare').innerHTML = `<span style="color:#4ade80;">Live Victim Pin: ${pinText}</span>`;
+      document.getElementById('v2PinShare').innerHTML = `<span style="color:#4ade80;">Live Victim Pin: ${pinText}</span>`;
+      document.getElementById('v3PinShare').innerHTML = `<span style="color:#4ade80;">Live Victim Pin: ${pinText}</span>`;
+      if (v1Sec > 0) v1Sec -= 3; if (v2Sec > 0) v2Sec -= 3; if (v3Sec > 0) v3Sec -= 3;
+      document.getElementById('v1Eta').innerText = formatEta(v1Sec); document.getElementById('v2Eta').innerText = formatEta(v2Sec); document.getElementById('v3Eta').innerText = formatEta(v3Sec);
+    }, 2000);
+  }
+  function reBroadcastLocation() { sendToAwsBackend(document.getElementById('secretPhrase').value.trim()); alert('Live location re-broadcasted!'); }
+  function confirmUserSafe() { if (document.getElementById('safePinInput').value.trim() !== '1234') { alert('Enter Safe PIN 1234'); return; } resetAllToSafe('Ananya confirmed SAFE with Safe PIN — 112 SOS Closed.'); }
+  function resetAllToSafe(statusMsg) {
+    sosActive = false; onPoliceCall = false; unitsDispatched = false; if (trackingTimer) clearInterval(trackingTimer);
+    document.getElementById('stealthCalcView').style.display = 'none'; document.getElementById('finalRescueBox').style.display = 'none'; document.getElementById('normalUserView').style.display = 'flex';
+    document.getElementById('userStatusPill').className = 'status-pill pill-safe'; document.getElementById('userStatusPill').innerText = 'PROTECTED';
+    document.getElementById('policeStatusPill').className = 'status-pill pill-safe'; document.getElementById('policeStatusPill').innerText = 'STANDBY';
+    document.getElementById('squadStatusPill').className = 'status-pill pill-safe'; document.getElementById('squadStatusPill').innerText = 'STANDBY';
+    document.getElementById('policeDispatchedBox').style.display = 'none'; document.getElementById('familyAlertText').innerHTML = `<b style="color:#4ade80;">${statusMsg}</b>`;
+  }
+  let calcExp = '';
+  function calcPress(ch) { calcExp += ch; document.getElementById('calcDisplay').innerText = calcExp; }
+  function calcClear() { calcExp = ''; document.getElementById('calcDisplay').innerText = '0'; }
+  function calcEqual() { try { calcExp = String(eval(calcExp)); document.getElementById('calcDisplay').innerText = calcExp; } catch { document.getElementById('calcDisplay').innerText = 'Error'; calcExp = ''; } }
+</script>
+</body>
+</html>
